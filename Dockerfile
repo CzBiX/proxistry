@@ -2,12 +2,9 @@ FROM rust:1.100-slim AS builder
 
 WORKDIR /app
 
-# Cache dependencies by building a dummy project first
+# No dependency-caching layer: images are only built on `v*` tags, and GitHub
+# Actions caches can't be read across tags, so it would never hit.
 COPY Cargo.toml Cargo.lock ./
-RUN mkdir src && echo "fn main() {}" > src/main.rs && \
-    cargo build --locked --release && rm -rf src target/release/deps/proxistry*
-
-# Build the real project
 COPY src ./src
 RUN cargo build --locked --release
 
